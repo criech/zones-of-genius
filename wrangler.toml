@@ -1,0 +1,17 @@
+name = "zones-of-genius"
+compatibility_date = "2024-01-01"
+pages_build_output_dir = "public"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "zones-of-genius-db"
+database_id = "" # Fill after creating D1 database
+
+[vars]
+SITE_URL = "https://zonesofgenius.ai"
+FROM_EMAIL = "hello@zonesofgenius.ai"
+
+# Secrets (set via wrangler secret put):
+# RESEND_API_KEY
+# CLAUDE_API_KEY
+# SESSION_SECRET

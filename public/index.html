@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Zones of Genius — Discover Where You Do Your Best Work</title>
+  <meta name="description" content="A guided reflection tool based on Gay Hendricks' framework. Map your activities across four zones and discover where your genius lives.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/styles.css">
+</head>
+<body>
+
+  <!-- Top progress bar (shown during daily mode) -->
+  <div class="top-progress-bar" id="topProgressBar" style="width: 0%;"></div>
+
+  <!-- Navigation -->
+  <nav>
+    <div class="container">
+      <a class="nav-logo" onclick="showView('home')">Zones of Genius</a>
+      <ul class="nav-links">
+        <li><a onclick="showView('about')">About</a></li>
+        <li class="auth-only"><a onclick="showView('results')">My Summary</a></li>
+        <li class="guest-only"><a class="btn-nav" onclick="scrollToEmail()">Get Started</a></li>
+        <li class="auth-only"><a class="btn-nav" id="navProgressBtn" onclick="resumeSession()">My Progress</a></li>
+      </ul>
+    </div>
+  </nav>
+
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+    <p id="loadingMessage">Generating your summary...</p>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- ============================================================
+       VIEW: HOME
+       ============================================================ -->
+  <div class="view active" id="view-home">
+
+    <!-- Hero -->
+    <section class="hero">
+      <video class="hero-video-bg" autoplay muted loop playsinline poster="/assets/hero-poster.jpg">
+        <source src="/assets/hero-bg.mp4" type="video/mp4">
+      </video>
+      <div class="hero-video-overlay"></div>
+      <div class="hero-video-content">
+        <div class="hero-badge">Based on Gay Hendricks' framework</div>
+        <h1>Discover your <em>Zone of Genius</em></h1>
+        <p>A guided reflection tool that maps your daily activities across four zones — so you can spend more time doing what only you can do.</p>
+        <div class="hero-cta" id="heroCta">
+          <input type="email" id="heroEmail" placeholder="Enter your email" autocomplete="email">
+          <button class="btn-primary" onclick="handleHeroBegin()">
+            Begin <span>→</span>
+          </button>
+        </div>
+        <div class="auth-message" id="heroAuthMessage" style="display:none;">
+          <div class="icon">✉️</div>
+          <h2>Check your email</h2>
+          <p>We sent a magic link to <span class="email-highlight" id="sentEmailDisplay"></span>. Click the link to get started.</p>
+        </div>
+        <p class="hero-note">Free. No account needed — just your email.</p>
+      </div>
+    </section>
+
+    <!-- Framework Section -->
+    <section class="framework-section">
+      <div class="container">
+        <div class="section-label">The Framework</div>
+        <h2>Four zones. One insight.</h2>
+        <p class="section-subtitle">Everything you do falls into one of four zones. Most people spend too much time outside their genius.</p>
+        <div class="zone-strip">
+          <div class="zone-card genius">
+            <div class="zone-icon">✦</div>
+            <h3>Genius</h3>
+            <p>Work that energizes you. You lose track of time. It feels effortless and uniquely yours.</p>
+          </div>
+          <div class="zone-card excellence">
+            <div class="zone-icon">★</div>
+            <h3>Excellence</h3>
+            <p>You're great at it — others rely on you. But it quietly drains you over time.</p>
+          </div>
+          <div class="zone-card competence">
+            <div class="zone-icon">●</div>
+            <h3>Competence</h3>
+            <p>You can do it, others could too. It's fine, but it's not where you shine.</p>
+          </div>
+          <div class="zone-card incompetence">
+            <div class="zone-icon">○</div>
+            <h3>Incompetence</h3>
+            <p>Tasks you avoid, do poorly, or resent. These should be delegated.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Mode Section -->
+    <section class="mode-section" id="modeSection">
+      <div class="container">
+        <h2>Choose your path</h2>
+        <p class="section-subtitle">Two ways to discover your zones. Pick the one that fits your style.</p>
+        <div class="mode-cards">
+          <div class="mode-card" onclick="selectMode('deep_dive')">
+            <div class="mode-badge">Popular</div>
+            <div class="mode-icon">🔍</div>
+            <h3>Deep Dive</h3>
+            <div class="mode-time">~20 minutes, one sitting</div>
+            <p>Reflect on all four zones at once. Write freely about what energizes you, drains you, and everything in between. Get your summary immediately.</p>
+          </div>
+          <div class="mode-card" onclick="selectMode('daily')">
+            <div class="mode-icon">📬</div>
+            <h3>Daily Reflection</h3>
+            <div class="mode-time">~3 min/day for 14 days</div>
+            <p>One question per day, delivered to your inbox. Build self-awareness gradually through real-time observation. Summary after day 14.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Daily Preview Section -->
+    <section class="daily-preview">
+      <div class="container">
+        <div class="preview-layout">
+          <div>
+            <h2>Designed for real reflection</h2>
+            <p>The daily path sends you one thoughtful question each morning. No theory — just prompts that help you notice patterns.</p>
+            <ul>
+              <li>14 carefully sequenced questions</li>
+              <li>3 minutes per day, in your inbox</li>
+              <li>AI-generated summary after day 14</li>
+              <li>Review your full response history anytime</li>
+            </ul>
+            <button class="btn-secondary" onclick="scrollToEmail()">Get Started</button>
+          </div>
+          <div>
+            <div class="phone-frame">
+              <div class="phone-content">
+                <div class="phone-header">Day 1 of 14</div>
+                <div class="phone-question">What's something you did recently where time just disappeared — what were you doing?</div>
+                <div class="phone-input">I was redesigning the onboarding flow for our new product. I kept sketching ideas...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ============================================================
+       VIEW: DEEP DIVE
+       ============================================================ -->
+  <div class="view" id="view-deep-dive">
+    <section class="deep-dive-section">
+      <div class="container">
+        <h1>Your Deep Dive</h1>
+        <p class="section-subtitle">Reflect on each zone. Write as much or as little as you like — there's no wrong answer. Your work is auto-saved.</p>
+
+        <!-- Zone of Genius -->
+        <div class="zone-input-group">
+          <div class="zone-input-header">
+            <div class="zone-dot genius"></div>
+            <h3>Zone of Genius</h3>
+            <span class="zone-label genius">Genius</span>
+          </div>
+          <p class="zone-prompt">What activities make you lose track of time? What feels effortless for you but hard for others? What work would you do even if you weren't paid?</p>
+          <textarea class="zone-textarea genius" id="textarea-genius" data-zone="genius" placeholder="Write freely about activities, moments, or types of work where you feel most alive..."></textarea>
+          <div class="save-status" id="save-status-genius"></div>
+        </div>
+
+        <!-- Zone of Excellence -->
+        <div class="zone-input-group">
+          <div class="zone-input-header">
+            <div class="zone-dot excellence"></div>
+            <h3>Zone of Excellence</h3>
+            <span class="zone-label excellence">Excellence</span>
+          </div>
+          <p class="zone-prompt">What are you known for being great at — but secretly tired of? What do people always come to you for that you'd rather not keep doing?</p>
+          <textarea class="zone-textarea excellence" id="textarea-excellence" data-zone="excellence" placeholder="Think about skills others praise you for that feel more like obligation than joy..."></textarea>
+          <div class="save-status" id="save-status-excellence"></div>
+        </div>
+
+        <!-- Zone of Competence -->
+        <div class="zone-input-group">
+          <div class="zone-input-header">
+            <div class="zone-dot competence"></div>
+            <h3>Zone of Competence</h3>
+            <span class="zone-label competence">Competence</span>
+          </div>
+          <p class="zone-prompt">What tasks do you do out of habit or obligation? What could others do just as well — or better?</p>
+          <textarea class="zone-textarea competence" id="textarea-competence" data-zone="competence" placeholder="List work you do adequately but feel indifferent about..."></textarea>
+          <div class="save-status" id="save-status-competence"></div>
+        </div>
+
+        <!-- Zone of Incompetence -->
+        <div class="zone-input-group">
+          <div class="zone-input-header">
+            <div class="zone-dot incompetence"></div>
+            <h3>Zone of Incompetence</h3>
+            <span class="zone-label incompetence">Incompetence</span>
+          </div>
+          <p class="zone-prompt">What do you avoid, procrastinate on, or consistently do poorly? What tasks drain your energy just thinking about them?</p>
+          <textarea class="zone-textarea incompetence" id="textarea-incompetence" data-zone="incompetence" placeholder="Be honest about work that frustrates you or that you consistently put off..."></textarea>
+          <div class="save-status" id="save-status-incompetence"></div>
+        </div>
+
+        <!-- Generate Button -->
+        <div class="save-section">
+          <button class="btn-primary" id="generateBtn" onclick="generateSummary()">
+            Generate My Summary <span>→</span>
+          </button>
+          <p>Takes about 30 seconds. Your responses are analyzed by AI to map your zones.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       VIEW: DAILY
+       ============================================================ -->
+  <div class="view" id="view-daily">
+    <section class="daily-response-page">
+      <div class="container">
+        <h1>Daily Reflection</h1>
+        <div class="day-label" id="dailyDayLabel">Day 1 of 14</div>
+
+        <!-- Progress Dots -->
+        <div class="progress-section">
+          <div class="progress-dots" id="progressDots">
+            <!-- Rendered by JS -->
+          </div>
+          <div class="progress-label" id="progressLabel"></div>
+        </div>
+
+        <!-- Current Question -->
+        <div class="daily-question-card" id="dailyQuestionCard">
+          <div class="question-text" id="dailyQuestionText">Loading...</div>
+          <textarea class="zone-textarea" id="dailyTextarea" placeholder="Take your time. Write whatever comes to mind..."></textarea>
+          <button class="btn-primary" id="dailySaveBtn" onclick="saveDailyResponse()">
+            Save Response <span>→</span>
+          </button>
+        </div>
+
+        <!-- Completed state -->
+        <div id="dailyCompleted" style="display:none;">
+          <div class="auth-message">
+            <div class="icon">🎉</div>
+            <h2>All 14 days complete</h2>
+            <p>You've finished your daily reflections. Your summary is ready.</p>
+            <button class="btn-primary" style="margin-top:24px; background:var(--forest); color:var(--white);" onclick="generateSummary()">Generate My Summary →</button>
+          </div>
+        </div>
+
+        <!-- Past Responses -->
+        <div class="past-responses" id="pastResponses">
+          <h3>Past Responses</h3>
+          <div id="pastResponsesList">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       VIEW: RESULTS
+       ============================================================ -->
+  <div class="view" id="view-results">
+    <section class="summary-section">
+      <div class="container">
+        <h1>Your Zones Map</h1>
+        <p class="section-subtitle">Here's what emerged from your reflections.</p>
+
+        <!-- Zones Map Grid -->
+        <div class="zones-map" id="zonesMap">
+          <div class="zone-map-item genius">
+            <h3>✦ Zone of Genius</h3>
+            <ul id="mapGenius"></ul>
+          </div>
+          <div class="zone-map-item excellence">
+            <h3>★ Zone of Excellence</h3>
+            <ul id="mapExcellence"></ul>
+          </div>
+          <div class="zone-map-item competence">
+            <h3>● Zone of Competence</h3>
+            <ul id="mapCompetence"></ul>
+          </div>
+          <div class="zone-map-item incompetence">
+            <h3>○ Zone of Incompetence</h3>
+            <ul id="mapIncompetence"></ul>
+          </div>
+        </div>
+
+        <!-- Narrative -->
+        <div class="narrative-section" id="narrativeSection">
+          <h2>Your Narrative</h2>
+          <div class="narrative-text" id="narrativeText">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Export -->
+        <div class="export-buttons">
+          <button class="btn-download" onclick="downloadMarkdown()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            Download Markdown
+          </button>
+          <button class="btn-download" onclick="printPDF()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            Print / Save PDF
+          </button>
+        </div>
+
+        <div class="divider"></div>
+
+        <!-- Three Paths -->
+        <div class="paths-section">
+          <h2>What's next?</h2>
+          <p class="section-subtitle">Three ways to keep building on your zones insight.</p>
+          <div class="paths-grid">
+            <div class="path-card">
+              <div class="path-icon">🔁</div>
+              <h3>Try the Other Mode</h3>
+              <p>Did the Deep Dive? Try the Daily path for a different lens. Did Daily? Go deeper in one sitting.</p>
+            </div>
+            <div class="path-card">
+              <div class="path-icon">🗣️</div>
+              <h3>Share With a Coach</h3>
+              <p>Download your summary and bring it to a coaching session or trusted mentor.</p>
+            </div>
+            <div class="path-card">
+              <div class="path-icon">📅</div>
+              <h3>Revisit in 3 Months</h3>
+              <p>Your zones evolve. Come back and see what's shifted as your work changes.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       VIEW: VERIFY (magic link landing)
+       ============================================================ -->
+  <div class="view" id="view-verify">
+    <section class="verify-section">
+      <div class="container" style="display:flex; justify-content:center;">
+        <div class="auth-message" id="verifyMessage">
+          <div class="icon">⏳</div>
+          <h2>Verifying your link...</h2>
+          <p>Hang on, we're signing you in.</p>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============================================================
+       VIEW: ABOUT
+       ============================================================ -->
+  <div class="view" id="view-about">
+    <section class="about-section" style="padding-top: 120px;">
+      <div class="container">
+        <h2>Built by</h2>
+        <div class="about-grid">
+          <div class="about-card">
+            <img class="about-photo" src="/assets/jeanette.jpg" alt="Jeanette" onerror="this.style.display='none'">
+            <h3>Jeanette Mellinger</h3>
+            <div class="about-role">Executive Coach & Facilitator</div>
+            <p>Jeanette has coached hundreds of leaders through career transitions using the Zones of Genius framework. She designed the question sequences for both paths.</p>
+          </div>
+          <div class="about-card">
+            <img class="about-photo" src="/assets/christina.jpg" alt="Christina" onerror="this.style.display='none'">
+            <h3>Christina Riechers</h3>
+            <div class="about-role">Product & Technology</div>
+            <p>Former Square Banking GM. Christina built the technology behind this tool, turning Jeanette's coaching methodology into a guided digital experience.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <div class="container">
+      <div class="footer-links">
+        <a onclick="showView('home')" style="cursor:pointer">Home</a>
+        <a onclick="showView('about')" style="cursor:pointer">About</a>
+        <a href="mailto:hello@zonesofgenius.ai">Contact</a>
+      </div>
+      <p>&copy; 2026 Zones of Genius. Based on the work of Gay Hendricks.</p>
+    </div>
+  </footer>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

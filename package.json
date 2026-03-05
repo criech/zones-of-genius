@@ -1,0 +1,13 @@
+{
+  "name": "zones-of-genius",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler pages dev public --d1 DB",
+    "deploy": "wrangler pages deploy public",
+    "db:init": "wrangler d1 execute zones-of-genius-db --file=db/schema.sql"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.0"
+  }
+}
