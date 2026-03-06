@@ -5,7 +5,7 @@ pages_build_output_dir = "public"
 [[d1_databases]]
 binding = "DB"
 database_name = "zones-of-genius-db"
-database_id = "" # Fill after creating D1 database
+database_id = "6a936bd9-8c99-4841-b80c-af74b311224c"
 
 [vars]
 SITE_URL = "https://zonesofgenius.ai"

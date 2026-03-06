@@ -37,7 +37,7 @@ export async function onRequestPost(context) {
     const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
     await env.DB.prepare(
-      'UPDATE users SET magic_token = ?, magic_token_expires = ? WHERE id = ?'
+      'UPDATE users SET magic_token = ?, token_expires = ? WHERE id = ?'
     ).bind(token, expiresAt, user.id).run();
 
     // Build magic link

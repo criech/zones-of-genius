@@ -23,7 +23,7 @@
         <li><a onclick="showView('about')">About</a></li>
         <li class="auth-only"><a onclick="showView('results')">My Summary</a></li>
         <li class="guest-only"><a class="btn-nav" onclick="scrollToEmail()">Get Started</a></li>
-        <li class="auth-only"><a class="btn-nav" id="navProgressBtn" onclick="resumeSession()">My Progress</a></li>
+        <li class="auth-only"><a class="btn-nav" id="navProgressBtn" onclick="resumeSession()">Continue</a></li>
       </ul>
     </div>
   </nav>
@@ -49,73 +49,69 @@
       </video>
       <div class="hero-video-overlay"></div>
       <div class="hero-video-content">
-        <div class="hero-badge">Based on Gay Hendricks' framework</div>
-        <h1>Discover your <em>Zone of Genius</em></h1>
-        <p>A guided reflection tool that maps your daily activities across four zones — so you can spend more time doing what only you can do.</p>
+        <h1>Discover your<br><span>Zones of Genius</span></h1>
+        <p>A guided journey to uncover what energizes you, what drains you, and where your unique brilliance lives.</p>
         <div class="hero-cta" id="heroCta">
           <input type="email" id="heroEmail" placeholder="Enter your email" autocomplete="email">
           <button class="btn-primary" onclick="handleHeroBegin()">
             Begin <span>→</span>
           </button>
         </div>
-        <div class="auth-message" id="heroAuthMessage" style="display:none;">
-          <div class="icon">✉️</div>
-          <h2>Check your email</h2>
-          <p>We sent a magic link to <span class="email-highlight" id="sentEmailDisplay"></span>. Click the link to get started.</p>
+        <div id="heroAuthMessage" style="display:none; text-align:center; padding:48px 24px; max-width:480px; margin:0 auto;">
+          <h2 style="font-size:1.75rem; margin-bottom:12px; color:#fff;">Check your email</h2>
+          <p style="color:rgba(255,255,255,0.9); font-size:1.05rem; line-height:1.6;">We sent a magic link to <strong id="sentEmailDisplay" style="color:#fff;"></strong>. Click the link to get started.</p>
         </div>
-        <p class="hero-note">Free. No account needed — just your email.</p>
       </div>
     </section>
 
     <!-- Framework Section -->
     <section class="framework-section">
       <div class="container">
-        <div class="section-label">The Framework</div>
-        <h2>Four zones. One insight.</h2>
-        <p class="section-subtitle">Everything you do falls into one of four zones. Most people spend too much time outside their genius.</p>
+        <h2>The Four Zones</h2>
+        <p class="framework-intro">Based on Gay Hendricks' framework from <a href="https://www.amazon.com/Big-Leap-Conquer-Hidden-Level/dp/0061735361" target="_blank"><em>The Big Leap</em></a>, we've adapted it with a focus on how to apply these insights, and use them to make better decisions about your time, your work, and what's next.</p>
+        <p class="framework-intro" style="margin-bottom: 36px;"><strong>The four zones describe every activity in your work and life:</strong></p>
         <div class="zone-strip">
           <div class="zone-card genius">
             <div class="zone-icon">✦</div>
             <h3>Genius</h3>
-            <p>Work that energizes you. You lose track of time. It feels effortless and uniquely yours.</p>
+            <p>Effortless, energizing, distinctly you. Where time disappears.</p>
           </div>
           <div class="zone-card excellence">
             <div class="zone-icon">★</div>
             <h3>Excellence</h3>
-            <p>You're great at it — others rely on you. But it quietly drains you over time.</p>
+            <p>You're good at it. But it costs something to show up.</p>
           </div>
           <div class="zone-card competence">
             <div class="zone-icon">●</div>
             <h3>Competence</h3>
-            <p>You can do it, others could too. It's fine, but it's not where you shine.</p>
+            <p>Fine. Reliable. Draining over time.</p>
           </div>
           <div class="zone-card incompetence">
             <div class="zone-icon">○</div>
             <h3>Incompetence</h3>
-            <p>Tasks you avoid, do poorly, or resent. These should be delegated.</p>
+            <p>Tasks that don't play to your strengths. Minimize, delegate, or automate.</p>
           </div>
         </div>
+        <p class="framework-closing">The goal isn't to live entirely in Genius — it's to see clearly, so you can make intentional choices.</p>
+        <p class="framework-apply">Once you've mapped your zones, you can use that picture in a few ways: to redesign how you spend your time in your current role, to run new opportunities through a filter before you say yes, or to ask an AI tool to help you imagine jobs and projects that combine your Genius activities in ways you haven't considered yet. The map is the starting point.</p>
       </div>
     </section>
 
     <!-- Mode Section -->
     <section class="mode-section" id="modeSection">
       <div class="container">
-        <h2>Choose your path</h2>
-        <p class="section-subtitle">Two ways to discover your zones. Pick the one that fits your style.</p>
+        <h2>Choose your pace</h2>
+        <p class="section-subtitle">However you prefer to reflect — in one sitting or over two weeks.</p>
         <div class="mode-cards">
-          <div class="mode-card" onclick="selectMode('deep_dive')">
-            <div class="mode-badge">Popular</div>
-            <div class="mode-icon">🔍</div>
-            <h3>Deep Dive</h3>
-            <div class="mode-time">~20 minutes, one sitting</div>
-            <p>Reflect on all four zones at once. Write freely about what energizes you, drains you, and everything in between. Get your summary immediately.</p>
+          <div class="mode-card active" onclick="selectMode('deep_dive')">
+            <h3>Deep Dive <span class="mode-icon">🔍</span></h3>
+            <div class="mode-time">30–60 min</div>
+            <p>Work through all four zones at your own pace. Save progress with your email and come back anytime.</p>
           </div>
           <div class="mode-card" onclick="selectMode('daily')">
-            <div class="mode-icon">📬</div>
-            <h3>Daily Reflection</h3>
-            <div class="mode-time">~3 min/day for 14 days</div>
-            <p>One question per day, delivered to your inbox. Build self-awareness gradually through real-time observation. Summary after day 14.</p>
+            <h3>Daily Reflection <span class="mode-icon">📬</span></h3>
+            <div class="mode-time">5 min/day</div>
+            <p>One thoughtful question per day for 14 days. Build your zones map gradually through small moments of reflection.</p>
           </div>
         </div>
       </div>
@@ -131,17 +127,29 @@
             <ul>
               <li>14 carefully sequenced questions</li>
               <li>3 minutes per day, in your inbox</li>
-              <li>AI-generated summary after day 14</li>
+              <li>AI-generated insights after day 14</li>
               <li>Review your full response history anytime</li>
             </ul>
             <button class="btn-secondary" onclick="scrollToEmail()">Get Started</button>
           </div>
           <div>
-            <div class="phone-frame">
-              <div class="phone-content">
-                <div class="phone-header">Day 1 of 14</div>
-                <div class="phone-question">What's something you did recently where time just disappeared — what were you doing?</div>
-                <div class="phone-input">I was redesigning the onboarding flow for our new product. I kept sketching ideas...</div>
+            <div style="background:#fff; border-radius:40px; padding:24px 20px 20px; border:6px solid #1a1a1a; box-shadow:0 20px 60px rgba(0,0,0,0.12); max-width:340px; margin:0 auto;">
+              <div style="width:100px; height:24px; background:#1a1a1a; border-radius:14px; margin:-4px auto 20px;"></div>
+              <div style="padding:0 8px 8px;">
+                <div style="text-align:center; font-size:12px; font-weight:600; color:#2C4A2E; margin-bottom:16px; letter-spacing:0.5px;">DAY 5 — ZONE OF GENIUS</div>
+                <div style="padding:14px 18px; border-radius:18px; border-bottom-left-radius:4px; margin-bottom:12px; font-size:15px; line-height:1.5; max-width:90%; background:#EBEBEB;">Think about a moment this week where you completely lost track of time. What were you doing? What made it feel effortless?</div>
+                <div style="display:flex; align-items:center; gap:8px; padding:10px 16px; background:rgba(44,74,46,0.12); border-radius:18px; margin-left:auto; max-width:70%; margin-bottom:12px;">
+                  <div style="display:flex; gap:2px; align-items:center;">
+                    <span style="display:block; width:3px; height:8px; background:#3D6B40; border-radius:2px;"></span>
+                    <span style="display:block; width:3px; height:16px; background:#3D6B40; border-radius:2px;"></span>
+                    <span style="display:block; width:3px; height:12px; background:#3D6B40; border-radius:2px;"></span>
+                    <span style="display:block; width:3px; height:20px; background:#3D6B40; border-radius:2px;"></span>
+                    <span style="display:block; width:3px; height:10px; background:#3D6B40; border-radius:2px;"></span>
+                    <span style="display:block; width:3px; height:14px; background:#3D6B40; border-radius:2px;"></span>
+                  </div>
+                  <span style="font-size:13px; color:#3D6B40; font-weight:500;">2:34 voice note</span>
+                </div>
+                <div style="padding:14px 18px; border-radius:18px; border-bottom-left-radius:4px; margin-bottom:12px; font-size:13px; line-height:1.5; max-width:90%; background:#EBEBEB; opacity:0.8;">Beautiful reflection. I'm noticing a pattern — this connects to what you said on Day 2 about energizing conversations. I'm adding this to your Genius Zone.</div>
               </div>
             </div>
           </div>
@@ -155,65 +163,91 @@
        VIEW: DEEP DIVE
        ============================================================ -->
   <div class="view" id="view-deep-dive">
-    <section class="deep-dive-section">
+    <section class="deep-dive-header">
+      <div class="container" style="text-align:center; max-width:680px;">
+        <h1 style="font-family:'DM Serif Display',serif; font-size:34px; font-weight:400; color:var(--forest); margin:0 0 10px;">Map your <span style="color:var(--genius);">Four Zones</span></h1>
+        <p style="font-size:15px; color:var(--text-light); max-width:520px; margin:0 auto; line-height:1.6;"></p>
+      </div>
+    </section>
+
+    <section class="deep-dive-section" style="padding-top:0;">
       <div class="container">
-        <h1>Your Deep Dive</h1>
-        <p class="section-subtitle">Reflect on each zone. Write as much or as little as you like — there's no wrong answer. Your work is auto-saved.</p>
+        <div class="deep-dive-reminder">
+          <div class="deep-dive-reminder-inner" style="background:#3a3a3a; color:#fff; border-color:#3a3a3a; text-align:left;">
+            <strong style="display:block; margin-bottom:8px; color:#fff;">How to get the most out of it:</strong>
+            1. Take your time.<br>
+            2. Think about work and life, past and present.<br>
+            3. Include <strong><em>what</em></strong> you do and <strong><em>how</em></strong> you do it.<br>
+            4. Include specific examples.
+          </div>
+        </div>
 
         <!-- Zone of Genius -->
-        <div class="zone-input-group">
-          <div class="zone-input-header">
-            <div class="zone-dot genius"></div>
-            <h3>Zone of Genius</h3>
-            <span class="zone-label genius">Genius</span>
+        <div class="zone-card zone-genius">
+          <div class="zone-header">
+            <div>
+              <span class="zone-label">Genius</span>
+              <h3>In Your Zone</h3>
+            </div>
           </div>
-          <p class="zone-prompt">What activities make you lose track of time? What feels effortless for you but hard for others? What work would you do even if you weren't paid?</p>
-          <textarea class="zone-textarea genius" id="textarea-genius" data-zone="genius" placeholder="Write freely about activities, moments, or types of work where you feel most alive..."></textarea>
-          <div class="save-status" id="save-status-genius"></div>
+          <p class="zone-desc">What can you not help but do — even when no one's asking, even when there's no payoff? (Think: what you do AND how you do it. Both count.)</p>
+          <div class="zone-input-area">
+            <textarea class="zone-textarea" id="textarea-genius" data-zone="genius" placeholder="e.g., Exploring messy datasets. Designing witty holiday cards. Troubleshooting with a customer. Writing from the quiet of my garden…"></textarea>
+            <div class="save-status" id="save-status-genius"></div>
+          </div>
         </div>
 
         <!-- Zone of Excellence -->
-        <div class="zone-input-group">
-          <div class="zone-input-header">
-            <div class="zone-dot excellence"></div>
-            <h3>Zone of Excellence</h3>
-            <span class="zone-label excellence">Excellence</span>
+        <div class="zone-card zone-excellence">
+          <div class="zone-header">
+            <div>
+              <span class="zone-label">Excellence</span>
+              <h3>Good at it, but it costs you</h3>
+            </div>
           </div>
-          <p class="zone-prompt">What are you known for being great at — but secretly tired of? What do people always come to you for that you'd rather not keep doing?</p>
-          <textarea class="zone-textarea excellence" id="textarea-excellence" data-zone="excellence" placeholder="Think about skills others praise you for that feel more like obligation than joy..."></textarea>
-          <div class="save-status" id="save-status-excellence"></div>
+          <p class="zone-desc">What do people consistently come to you for -- that you're good at, but if you're honest with yourself, you don't look forward to?</p>
+          <div class="zone-input-area">
+            <textarea class="zone-textarea" id="textarea-excellence" data-zone="excellence" placeholder="e.g., Leading large workshops. Presenting to senior stakeholders. Headcount planning. Working under a tight deadline. Interacting with lots of new people. Running cross-functional alignment..."></textarea>
+            <div class="save-status" id="save-status-excellence"></div>
+          </div>
         </div>
 
         <!-- Zone of Competence -->
-        <div class="zone-input-group">
-          <div class="zone-input-header">
-            <div class="zone-dot competence"></div>
-            <h3>Zone of Competence</h3>
-            <span class="zone-label competence">Competence</span>
+        <div class="zone-card zone-competence">
+          <div class="zone-header">
+            <div>
+              <span class="zone-label">Competence</span>
+              <h3>Fine...</h3>
+            </div>
           </div>
-          <p class="zone-prompt">What tasks do you do out of habit or obligation? What could others do just as well — or better?</p>
-          <textarea class="zone-textarea competence" id="textarea-competence" data-zone="competence" placeholder="List work you do adequately but feel indifferent about..."></textarea>
-          <div class="save-status" id="save-status-competence"></div>
+          <p class="zone-desc">What do you do if you must, but you're not the best at it, and already know you don't love it?</p>
+          <div class="zone-input-area">
+            <textarea class="zone-textarea" id="textarea-competence" data-zone="competence" placeholder="e.g., Working in open-floor plan offices. Post-meeting follow-up emails. Negotiating with vendors. Lots of context switching..."></textarea>
+            <div class="save-status" id="save-status-competence"></div>
+          </div>
         </div>
 
         <!-- Zone of Incompetence -->
-        <div class="zone-input-group">
-          <div class="zone-input-header">
-            <div class="zone-dot incompetence"></div>
-            <h3>Zone of Incompetence</h3>
-            <span class="zone-label incompetence">Incompetence</span>
+        <div class="zone-card zone-incompetence">
+          <div class="zone-header">
+            <div>
+              <span class="zone-label">Incompetence</span>
+              <h3>Drains you and you're no good at it</h3>
+            </div>
           </div>
-          <p class="zone-prompt">What do you avoid, procrastinate on, or consistently do poorly? What tasks drain your energy just thinking about them?</p>
-          <textarea class="zone-textarea incompetence" id="textarea-incompetence" data-zone="incompetence" placeholder="Be honest about work that frustrates you or that you consistently put off..."></textarea>
-          <div class="save-status" id="save-status-incompetence"></div>
+          <p class="zone-desc">What do you avoid and procrastinate on, or you just don't do well?</p>
+          <div class="zone-input-area">
+            <textarea class="zone-textarea" id="textarea-incompetence" data-zone="incompetence" placeholder="e.g., Responding to personal messages. Methodically checking the details. Heavy data analysis. Cooking for the family. Working alone..."></textarea>
+            <div class="save-status" id="save-status-incompetence"></div>
+          </div>
         </div>
 
         <!-- Generate Button -->
-        <div class="save-section">
-          <button class="btn-primary" id="generateBtn" onclick="generateSummary()">
-            Generate My Summary <span>→</span>
+        <div style="text-align:center; margin-top:36px;">
+          <button class="btn-primary" id="generateBtn" onclick="generateSummary()" style="padding:13px 36px; font-size:15px;">
+            ✨ Analyze
           </button>
-          <p>Takes about 30 seconds. Your responses are analyzed by AI to map your zones.</p>
+          <p style="font-size:13px; color:var(--text-light); margin-top:10px; line-height:1.5;">AI will analyze your responses and identify patterns, a Genius Zone statement, and next steps.</p>
         </div>
       </div>
     </section>
@@ -272,33 +306,52 @@
   <div class="view" id="view-results">
     <section class="summary-section">
       <div class="container">
-        <h1>Your Zones Map</h1>
+        <h1>Your Insights</h1>
         <p class="section-subtitle">Here's what emerged from your reflections.</p>
-
-        <!-- Zones Map Grid -->
-        <div class="zones-map" id="zonesMap">
-          <div class="zone-map-item genius">
-            <h3>✦ Zone of Genius</h3>
-            <ul id="mapGenius"></ul>
-          </div>
-          <div class="zone-map-item excellence">
-            <h3>★ Zone of Excellence</h3>
-            <ul id="mapExcellence"></ul>
-          </div>
-          <div class="zone-map-item competence">
-            <h3>● Zone of Competence</h3>
-            <ul id="mapCompetence"></ul>
-          </div>
-          <div class="zone-map-item incompetence">
-            <h3>○ Zone of Incompetence</h3>
-            <ul id="mapIncompetence"></ul>
-          </div>
-        </div>
 
         <!-- Narrative -->
         <div class="narrative-section" id="narrativeSection">
-          <h2>Your Narrative</h2>
+          <h2>Summary</h2>
+          <p class="genius-statement" id="geniusStatement" style="display:none;"></p>
           <div class="narrative-text" id="narrativeText">
+            <!-- Rendered by JS -->
+          </div>
+        </div>
+
+        <!-- Zones Map Grid -->
+        <div class="zones-map" id="zonesMap">
+          <h2>Your Zones Map</h2>
+          <div class="zones-map-grid">
+            <div class="zone-map-item genius">
+              <h3>✦ Zone of Genius</h3>
+              <ul id="mapGenius"></ul>
+            </div>
+            <div class="zone-map-item excellence">
+              <h3>★ Zone of Excellence</h3>
+              <ul id="mapExcellence"></ul>
+            </div>
+            <div class="zone-map-item competence">
+              <h3>● Zone of Competence</h3>
+              <ul id="mapCompetence"></ul>
+            </div>
+            <div class="zone-map-item incompetence">
+              <h3>○ Zone of Incompetence</h3>
+              <ul id="mapIncompetence"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Custom Insight Request -->
+        <div class="custom-insight-section" id="customInsightSection">
+          <h2>Go Deeper</h2>
+          <p class="section-subtitle" style="margin-bottom:20px;">Want to generate other insights from your work so far? You might ask: <em>List my revealed values. What's my mission statement? Write my decision criteria for what's next. What top 3 words represent me?</em></p>
+          <textarea class="zone-textarea" id="customInsightInput" placeholder="Type your question here..." style="min-height:80px; margin-bottom:16px;"></textarea>
+          <div style="text-align:center;">
+            <button class="btn-primary" onclick="generateCustomInsight()" style="background:var(--forest); color:var(--white); padding:12px 28px; font-size:14px;">
+              ✨ Generate
+            </button>
+          </div>
+          <div id="customInsightsResults">
             <!-- Rendered by JS -->
           </div>
         </div>
@@ -365,19 +418,36 @@
   <div class="view" id="view-about">
     <section class="about-section" style="padding-top: 120px;">
       <div class="container">
-        <h2>Built by</h2>
+        <h1 class="about-title">About</h1>
+        <p class="about-intro">We built this for fun, because we use it ourselves and think this is valuable for others given how quickly the world is changing.</p>
         <div class="about-grid">
           <div class="about-card">
-            <img class="about-photo" src="/assets/jeanette.jpg" alt="Jeanette" onerror="this.style.display='none'">
+            <div class="about-photo-wrapper">
+              <img class="about-photo" src="/assets/jeanette.jpg" alt="Jeanette Mellinger">
+            </div>
             <h3>Jeanette Mellinger</h3>
-            <div class="about-role">Executive Coach & Facilitator</div>
-            <p>Jeanette has coached hundreds of leaders through career transitions using the Zones of Genius framework. She designed the question sequences for both paths.</p>
+            <p>Jeanette helps founders figure out what to build next — and how they want to build it. Previously a user research leader at Uber and BetterUp, she now brings those skills of empathy, curiosity, and customer discovery to help founders achieve "founder fit" and product-market fit faster.</p>
+            <p>Jeanette believes understanding yourself is the key to building better lives and better companies. Her genius zone is building reflection exercises — so head to <a href="https://www.jeanettemellinger.com/" target="_blank" style="color: var(--forest); text-decoration: underline;">her website</a> if you want more stuff like this.</p>
+            <div class="about-linkedin-wrapper">
+              <a href="https://www.linkedin.com/in/jeanette-mellinger/" target="_blank" class="about-linkedin">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                LinkedIn
+              </a>
+            </div>
           </div>
           <div class="about-card">
-            <img class="about-photo" src="/assets/christina.jpg" alt="Christina" onerror="this.style.display='none'">
+            <div class="about-photo-wrapper">
+              <img class="about-photo" src="/assets/christina.jpg" alt="Christina Riechers">
+            </div>
             <h3>Christina Riechers</h3>
-            <div class="about-role">Product & Technology</div>
-            <p>Former Square Banking GM. Christina built the technology behind this tool, turning Jeanette's coaching methodology into a guided digital experience.</p>
+            <p>When Christina left Square after 9 years of building and leading Square Banking, she wanted to think carefully about her next chapter. Her dear friend Jeanette shared her Zones of Genius worksheet, and it helped Christina clarify when and how she thrived.</p>
+            <p>She hopes this can also help you filter opportunities that sound great on paper, but don't bring out your own genius — and vice versa. One of her genius zones is building new products that people find useful — so she was tickled to help Jeanette bring this to life.</p>
+            <div class="about-linkedin-wrapper">
+              <a href="https://www.linkedin.com/in/christinariechers/" target="_blank" class="about-linkedin">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
+                LinkedIn
+              </a>
+            </div>
           </div>
         </div>
       </div>
@@ -387,12 +457,8 @@
   <!-- Footer -->
   <footer>
     <div class="container">
-      <div class="footer-links">
-        <a onclick="showView('home')" style="cursor:pointer">Home</a>
-        <a onclick="showView('about')" style="cursor:pointer">About</a>
-        <a href="mailto:hello@zonesofgenius.ai">Contact</a>
-      </div>
-      <p>&copy; 2026 Zones of Genius. Based on the work of Gay Hendricks.</p>
+      <p>Created by <a href="https://www.linkedin.com/in/jeanette-mellinger/" target="_blank">Jeanette Mellinger</a> & <a href="https://www.linkedin.com/in/christinariechers/" target="_blank">Christina Riechers</a></p>
+      <p style="margin-top: 4px; font-size: 12px;">Based on the Zones framework from <a href="https://www.amazon.com/Big-Leap-Conquer-Hidden-Level/dp/0061735361" target="_blank"><em>The Big Leap</em></a> by Gay Hendricks</p>
     </div>
   </footer>
 

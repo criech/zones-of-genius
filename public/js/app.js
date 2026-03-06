@@ -10,6 +10,7 @@ let saveTimers = {};       // debounce timers per zone
 let summaryData = null;    // cached summary
 let dailyProgress = [];    // array of { day_number, responded_at }
 let dailyQuestions = [];   // loaded from server or fallback
+let customInsights = [];   // array of { question, answer }
 
 // Daily questions fallback (matches server-side daily-questions.js)
 const DAILY_QUESTIONS_FALLBACK = [
@@ -136,7 +137,8 @@ async function sendMagicLinkAndShowMessage(email, mode) {
     if (ctaEl) ctaEl.style.display = 'none';
     if (emailDisplay) emailDisplay.textContent = email;
     if (msgEl) msgEl.style.display = 'block';
-    document.querySelector('.hero-note').style.display = 'none';
+    const heroNote = document.querySelector('.hero-note');
+    if (heroNote) heroNote.style.display = 'none';
   } catch (err) {
     // Error already shown via toast
   }
@@ -357,6 +359,18 @@ function renderSummary(summary) {
   let zonesMap = summary.zones_map;
   if (typeof zonesMap === 'string') {
     try { zonesMap = JSON.parse(zonesMap); } catch (e) { zonesMap = {}; }
+  }
+
+  // Render genius statement
+  const geniusStatementEl = document.getElementById('geniusStatement');
+  if (geniusStatementEl) {
+    const statement = zonesMap.genius_statement || summary.genius_statement;
+    if (statement) {
+      geniusStatementEl.textContent = statement;
+      geniusStatementEl.style.display = 'block';
+    } else {
+      geniusStatementEl.style.display = 'none';
+    }
   }
 
   // Render each zone's activities
@@ -602,6 +616,70 @@ async function saveDailyResponse() {
 }
 
 
+// ---------- Custom Insights ----------
+async function generateCustomInsight() {
+  const input = document.getElementById('customInsightInput');
+  const prompt = input ? input.value.trim() : '';
+
+  if (!prompt) {
+    showToast('Type a question first', 'error');
+    return;
+  }
+
+  if (!currentUser) {
+    showToast('Please sign in first', 'error');
+    return;
+  }
+
+  showLoading('Generating insight...');
+
+  try {
+    const res = await fetch('/api/generate-insight', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ prompt }),
+    });
+
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      throw new Error(data.error || 'Failed to generate insight');
+    }
+
+    const data = await res.json();
+    customInsights.push({ question: prompt, answer: data.insight });
+    renderCustomInsights();
+    input.value = '';
+    hideLoading();
+    showToast('Insight generated!', 'success');
+
+  } catch (err) {
+    hideLoading();
+    showToast(err.message, 'error');
+  }
+}
+
+function renderCustomInsights() {
+  const container = document.getElementById('customInsightsResults');
+  if (!container) return;
+
+  container.innerHTML = '';
+  customInsights.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'custom-insight-result';
+
+    const paragraphs = item.answer.split('\n\n')
+      .map(p => '<p>' + escapeHtml(p) + '</p>')
+      .join('');
+
+    div.innerHTML = `
+      <div class="insight-question">${escapeHtml(item.question)}</div>
+      <div class="insight-answer">${paragraphs}</div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+
 // ---------- Export ----------
 function downloadMarkdown() {
   if (!summaryData) {
@@ -616,6 +694,13 @@ function downloadMarkdown() {
 
   let md = '# My Zones of Genius\n\n';
   md += '_Generated on ' + new Date().toLocaleDateString() + '_\n\n';
+
+  // Genius statement
+  const statement = zonesMap.genius_statement || summaryData.genius_statement;
+  if (statement) {
+    md += '> **' + statement + '**\n\n';
+  }
+
   md += '---\n\n';
 
   const zoneNames = {
@@ -637,8 +722,18 @@ function downloadMarkdown() {
   }
 
   md += '---\n\n';
-  md += '## Narrative\n\n';
+  md += '## Summary\n\n';
   md += (summaryData.narrative || '') + '\n';
+
+  // Custom insights
+  if (customInsights.length > 0) {
+    md += '\n---\n\n';
+    md += '## Additional Insights\n\n';
+    customInsights.forEach(item => {
+      md += '### ' + item.question + '\n\n';
+      md += item.answer + '\n\n';
+    });
+  }
 
   const blob = new Blob([md], { type: 'text/markdown' });
   const url = URL.createObjectURL(blob);

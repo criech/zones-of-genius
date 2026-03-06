@@ -16,6 +16,7 @@ A user has been reflecting on their activities and energy patterns. Your job is 
 
 You MUST return valid JSON with exactly this structure:
 {
+  "genius_statement": "A single compelling sentence that captures the person's genius — something they'd read and say 'YES, that's me!!' Start with 'You are...' or 'You...' — make it specific, warm, and resonant.",
   "zones_map": {
     "genius": ["activity or pattern 1", "activity or pattern 2", ...],
     "excellence": ["activity or pattern 1", ...],
@@ -149,10 +150,16 @@ export async function onRequestPost(context) {
     }
   }
 
-  const { zones_map, narrative } = parsed;
+  const { zones_map, narrative, genius_statement } = parsed;
 
   if (!zones_map || !narrative) {
     return errorResponse('Summary generation returned incomplete data. Please try again.', 502);
+  }
+
+  // Store genius_statement inside zones_map JSON to avoid schema changes
+  const zonesMapWithStatement = { ...zones_map };
+  if (genius_statement) {
+    zonesMapWithStatement.genius_statement = genius_statement;
   }
 
   // Save to D1
@@ -161,12 +168,12 @@ export async function onRequestPost(context) {
 
   await env.DB.prepare(
     'INSERT INTO summaries (id, user_id, type, zones_map, narrative, created_at) VALUES (?, ?, ?, ?, ?, ?)'
-  ).bind(summaryId, user.id, type, JSON.stringify(zones_map), narrative, now).run();
+  ).bind(summaryId, user.id, type, JSON.stringify(zonesMapWithStatement), narrative, now).run();
 
   return jsonResponse({
     id: summaryId,
     type,
-    zones_map,
+    zones_map: zonesMapWithStatement,
     narrative,
     created_at: now,
   });

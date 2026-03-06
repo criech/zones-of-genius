@@ -14,7 +14,7 @@ export async function onRequestGet(context) {
   try {
     // Look up token and check expiry
     const user = await env.DB.prepare(
-      'SELECT id, email FROM users WHERE magic_token = ? AND magic_token_expires > datetime("now")'
+      'SELECT id, email FROM users WHERE magic_token = ? AND token_expires > datetime("now")'
     ).bind(token).first();
 
     if (!user) {
@@ -28,7 +28,7 @@ export async function onRequestGet(context) {
     let updateQuery = `
       UPDATE users
       SET magic_token = NULL,
-          magic_token_expires = NULL,
+          token_expires = NULL,
           session_token = ?,
           session_expires = ?
     `;
