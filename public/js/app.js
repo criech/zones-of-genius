@@ -10,6 +10,8 @@ let saveTimers = {};       // debounce timers per zone
 let summaryData = null;    // cached summary
 let dailyProgress = [];    // array of { day_number, responded_at }
 let dailyQuestions = [];   // loaded from server or fallback
+let dailyResponsesCache = {}; // { day_number: content }
+let viewingDay = null;     // which day is currently shown
 let customInsights = [];   // array of { question, answer }
 
 // Daily questions fallback (matches server-side daily-questions.js)
@@ -120,13 +122,12 @@ function handleHeroBegin() {
     return;
   }
 
-  // If a mode was selected already, use it; otherwise default to deep_dive
   const mode = selectedMode || 'deep_dive';
   sendMagicLinkAndShowMessage(email, mode);
 }
 
 async function sendMagicLinkAndShowMessage(email, mode) {
-  const ctaEl = document.getElementById('heroCta');
+  const signupInner = document.querySelector('.email-signup-inner');
   const msgEl = document.getElementById('heroAuthMessage');
   const emailDisplay = document.getElementById('sentEmailDisplay');
 
@@ -134,11 +135,9 @@ async function sendMagicLinkAndShowMessage(email, mode) {
     await sendMagicLink(email, mode);
 
     // Show success message
-    if (ctaEl) ctaEl.style.display = 'none';
+    if (signupInner) signupInner.style.display = 'none';
     if (emailDisplay) emailDisplay.textContent = email;
     if (msgEl) msgEl.style.display = 'block';
-    const heroNote = document.querySelector('.hero-note');
-    if (heroNote) heroNote.style.display = 'none';
   } catch (err) {
     // Error already shown via toast
   }
@@ -146,15 +145,14 @@ async function sendMagicLinkAndShowMessage(email, mode) {
 
 function selectMode(mode) {
   selectedMode = mode;
-  const emailInput = document.getElementById('heroEmail');
-  const email = emailInput ? emailInput.value.trim() : '';
 
-  if (email && isValidEmail(email)) {
-    sendMagicLinkAndShowMessage(email, mode);
-  } else {
-    scrollToEmail();
-    showToast('Enter your email, then we\'ll start the ' + (mode === 'deep_dive' ? 'Deep Dive' : 'Daily Reflection'), 'info');
-  }
+  // Toggle active state on mode cards
+  document.querySelectorAll('.mode-card').forEach(card => {
+    card.classList.toggle('active', card.dataset.mode === mode);
+  });
+
+  // Scroll to email input
+  scrollToEmail();
 }
 
 
@@ -396,7 +394,7 @@ function renderSummary(summary) {
   const narrativeEl = document.getElementById('narrativeText');
   if (narrativeEl && summary.narrative) {
     const paragraphs = summary.narrative.split('\n\n');
-    narrativeEl.innerHTML = paragraphs.map(p => '<p>' + escapeHtml(p) + '</p>').join('');
+    narrativeEl.innerHTML = markdownToHtml(summary.narrative);
   }
 }
 
@@ -445,9 +443,9 @@ async function loadDailyProgress() {
   }
 }
 
-function renderDailyView() {
+async function renderDailyView() {
   const completedDays = dailyProgress.filter(p => p.responded_at).map(p => p.day_number);
-  const currentDay = completedDays.length + 1;
+  const nextDay = Math.min(Math.max(...completedDays, 0) + 1, 15);
   const totalDays = 14;
 
   // Update progress bar
@@ -456,51 +454,29 @@ function renderDailyView() {
     progressBar.style.width = ((completedDays.length / totalDays) * 100) + '%';
   }
 
-  // Day label
-  const dayLabel = document.getElementById('dailyDayLabel');
-  if (dayLabel) {
-    if (currentDay > totalDays) {
-      dayLabel.textContent = 'All 14 days complete!';
-    } else {
-      dayLabel.textContent = 'Day ' + currentDay + ' of ' + totalDays;
-    }
-  }
-
-  // Progress dots
-  renderProgressDots(completedDays, currentDay, totalDays);
-
-  // Current question or completed state
-  const questionCard = document.getElementById('dailyQuestionCard');
-  const completedEl = document.getElementById('dailyCompleted');
-
-  if (currentDay > totalDays) {
-    if (questionCard) questionCard.style.display = 'none';
-    if (completedEl) completedEl.style.display = 'block';
-  } else {
-    if (questionCard) questionCard.style.display = 'block';
-    if (completedEl) completedEl.style.display = 'none';
-
-    const q = dailyQuestions.find(q => q.day === currentDay);
-    const questionText = document.getElementById('dailyQuestionText');
-    if (questionText && q) {
-      questionText.textContent = q.question;
-    }
-
-    const textarea = document.getElementById('dailyTextarea');
-    if (textarea) textarea.value = '';
-  }
-
   // Progress label
   const progressLabel = document.getElementById('progressLabel');
   if (progressLabel) {
     progressLabel.textContent = completedDays.length + ' of ' + totalDays + ' days completed';
   }
 
-  // Past responses
-  renderPastResponses(completedDays);
+  // Cache existing responses
+  await loadDailyResponsesCache();
+
+  // Set default viewing day to first unanswered day
+  if (!viewingDay) {
+    const firstUnanswered = Array.from({length: 14}, (_, i) => i + 1).find(d => !completedDays.includes(d));
+    viewingDay = firstUnanswered || totalDays;
+  }
+
+  // Progress dots
+  renderProgressDots(completedDays, viewingDay, totalDays);
+
+  // Show the viewing day
+  showDay(viewingDay);
 }
 
-function renderProgressDots(completedDays, currentDay, totalDays) {
+function renderProgressDots(completedDays, activeDay, totalDays) {
   const container = document.getElementById('progressDots');
   if (!container) return;
 
@@ -513,60 +489,160 @@ function renderProgressDots(completedDays, currentDay, totalDays) {
     if (completedDays.includes(i)) {
       dot.classList.add('completed');
       dot.innerHTML = '✓';
-    } else if (i === currentDay) {
+    }
+    if (i === activeDay) {
       dot.classList.add('current');
-    } else {
+    } else if (!completedDays.includes(i)) {
       dot.classList.add('future');
     }
 
+    dot.onclick = () => navigateToDay(i);
     container.appendChild(dot);
   }
 }
 
-async function renderPastResponses(completedDays) {
-  const container = document.getElementById('pastResponsesList');
-  const section = document.getElementById('pastResponses');
-  if (!container) return;
+function navigateToDay(day) {
+  viewingDay = day;
+  const completedDays = dailyProgress.filter(p => p.responded_at).map(p => p.day_number);
+  renderProgressDots(completedDays, day, 14);
+  showDay(day);
+}
 
-  if (completedDays.length === 0) {
-    if (section) section.style.display = 'none';
-    return;
+function showDay(day) {
+  const questionCard = document.getElementById('dailyQuestionCard');
+  const completedEl = document.getElementById('dailyCompleted');
+  const switchPrompt = document.querySelector('.switch-mode-prompt');
+  const ackEl = document.getElementById('dailyAcknowledgment');
+
+  // Day label
+  const dayLabel = document.getElementById('dailyDayLabel');
+  if (dayLabel) {
+    dayLabel.textContent = 'Day ' + day + ' of 14';
   }
 
-  if (section) section.style.display = 'block';
-  container.innerHTML = '';
+  // Hide acknowledgment
+  if (ackEl) ackEl.style.display = 'none';
 
-  // Fetch past responses
+  // Always show the card
+  if (questionCard) questionCard.style.display = 'block';
+  if (completedEl) completedEl.style.display = 'none';
+  if (switchPrompt) switchPrompt.style.display = 'block';
+
+  // Load question
+  const q = dailyQuestions.find(q => q.day === day);
+  const questionText = document.getElementById('dailyQuestionText');
+  if (questionText && q) {
+    questionText.textContent = 'Day ' + day + ': ' + q.question;
+  }
+
+  // Load existing response if any
+  const textarea = document.getElementById('dailyTextarea');
+  if (textarea) {
+    textarea.value = dailyResponsesCache[day] || '';
+  }
+
+  // Reset buttons
+  resetDailyButtons();
+
+  // Determine button state based on day and completion
+  const completedDays = dailyProgress.filter(p => p.responded_at).map(p => p.day_number);
+  const responseCount = completedDays.length;
+  const dayIsCompleted = completedDays.includes(day);
+
+  if (dayIsCompleted) {
+    if (day === 14) {
+      showDay14PostSaveButtons(responseCount);
+    } else {
+      showNextDayButton(day + 1);
+    }
+  }
+}
+
+function resetDailyButtons() {
+  const saveBtn = document.getElementById('dailySaveBtn');
+  const nextBtn = document.getElementById('dailyNextBtn');
+  const analyzeBtn = document.getElementById('dailyAnalyzeBtn');
+  const keepGoingBtn = document.getElementById('dailyKeepGoingBtn');
+  const helpText = document.getElementById('dailyHelpText');
+
+  if (saveBtn) {
+    saveBtn.className = 'btn-primary';
+    saveBtn.style.display = 'inline-flex';
+  }
+  if (nextBtn) nextBtn.style.display = 'none';
+  if (analyzeBtn) analyzeBtn.style.display = 'none';
+  if (keepGoingBtn) keepGoingBtn.style.display = 'none';
+  if (helpText) helpText.style.display = 'none';
+}
+
+function showNextDayButton(nextDay) {
+  const saveBtn = document.getElementById('dailySaveBtn');
+  const nextBtn = document.getElementById('dailyNextBtn');
+  const nextDayNum = document.getElementById('nextDayNum');
+
+  if (saveBtn) saveBtn.className = 'btn-secondary-save';
+  if (nextBtn && nextDayNum) {
+    nextDayNum.textContent = nextDay;
+    nextBtn.style.display = 'inline-flex';
+  }
+}
+
+function showDay14PostSaveButtons(responseCount) {
+  const saveBtn = document.getElementById('dailySaveBtn');
+  const analyzeBtn = document.getElementById('dailyAnalyzeBtn');
+  const keepGoingBtn = document.getElementById('dailyKeepGoingBtn');
+  const helpText = document.getElementById('dailyHelpText');
+
+  // Demote Save to secondary
+  if (saveBtn) saveBtn.className = 'btn-secondary-save';
+
+  if (responseCount >= 3) {
+    // Show Analyze as primary
+    if (analyzeBtn) analyzeBtn.style.display = 'inline-flex';
+  } else {
+    // Not enough responses — nudge them to do more
+    if (keepGoingBtn) keepGoingBtn.style.display = 'inline-flex';
+    if (helpText) {
+      helpText.textContent = 'Your results are best when you have at least three days of responses — tackle a few more questions now.';
+      helpText.style.display = 'block';
+    }
+  }
+}
+
+function goToNextDay() {
+  const nextDay = viewingDay + 1;
+  if (nextDay <= 14) {
+    navigateToDay(nextDay);
+  }
+}
+
+function goToNextUnanswered() {
+  const completedDays = dailyProgress.filter(p => p.responded_at).map(p => p.day_number);
+  for (let i = 1; i <= 14; i++) {
+    if (!completedDays.includes(i)) {
+      navigateToDay(i);
+      return;
+    }
+  }
+  // All done — go to day 1
+  navigateToDay(1);
+}
+
+async function loadDailyResponsesCache() {
   try {
     const res = await fetch('/api/get-responses');
     if (!res.ok) return;
 
     const data = await res.json();
-    const dailyResponses = (data.responses || [])
+    dailyResponsesCache = {};
+    (data.responses || [])
       .filter(r => r.source && r.source.startsWith('daily_day_'))
-      .sort((a, b) => {
-        const dayA = parseInt(a.source.replace('daily_day_', ''));
-        const dayB = parseInt(b.source.replace('daily_day_', ''));
-        return dayB - dayA;
+      .forEach(r => {
+        const dayNum = parseInt(r.source.replace('daily_day_', ''));
+        dailyResponsesCache[dayNum] = r.content;
       });
-
-    dailyResponses.forEach(r => {
-      const dayNum = parseInt(r.source.replace('daily_day_', ''));
-      const q = dailyQuestions.find(q => q.day === dayNum);
-
-      const item = document.createElement('div');
-      item.className = 'past-response-item';
-      item.innerHTML = `
-        <div class="past-response-header" onclick="this.parentElement.classList.toggle('open')">
-          <span>Day ${dayNum}: ${q ? truncate(q.question, 50) : 'Response'}</span>
-          <span class="chevron">▼</span>
-        </div>
-        <div class="past-response-body">${escapeHtml(r.content)}</div>
-      `;
-      container.appendChild(item);
-    });
   } catch (err) {
-    console.error('Failed to load past responses:', err);
+    console.error('Failed to load daily responses:', err);
   }
 }
 
@@ -579,9 +655,7 @@ async function saveDailyResponse() {
     return;
   }
 
-  const completedDays = dailyProgress.filter(p => p.responded_at).length;
-  const currentDay = completedDays + 1;
-
+  const day = viewingDay;
   const btn = document.getElementById('dailySaveBtn');
   if (btn) {
     btn.disabled = true;
@@ -592,7 +666,7 @@ async function saveDailyResponse() {
     const res = await fetch('/api/save-daily-response', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ day_number: currentDay, content }),
+      body: JSON.stringify({ day_number: day, content }),
     });
 
     if (!res.ok) {
@@ -600,10 +674,30 @@ async function saveDailyResponse() {
       throw new Error(data.error || 'Failed to save');
     }
 
-    showToast('Day ' + currentDay + ' saved!', 'success');
+    const result = await res.json();
 
-    // Reload progress
+    // Show acknowledgment if available
+    const ackEl = document.getElementById('dailyAcknowledgment');
+    if (ackEl && result.acknowledgment) {
+      ackEl.textContent = result.acknowledgment;
+      ackEl.style.display = 'block';
+    }
+
+    // Update cache
+    dailyResponsesCache[day] = content;
+
+    showToast('Day ' + day + ' saved!', 'success');
+
+    // Reload progress to update dots
     await loadDailyProgress();
+
+    // Show appropriate next action
+    if (day < 14) {
+      showNextDayButton(day + 1);
+    } else {
+      const responseCount = dailyProgress.filter(p => p.responded_at).length;
+      showDay14PostSaveButtons(responseCount);
+    }
 
   } catch (err) {
     showToast(err.message, 'error');
@@ -613,6 +707,18 @@ async function saveDailyResponse() {
       btn.innerHTML = 'Save Response <span>→</span>';
     }
   }
+}
+
+function switchToDeepDive() {
+  showView('deep-dive');
+  showToast('Switched to Deep Dive — your Daily Reflection responses are saved', 'success');
+}
+
+function switchToDaily() {
+  // Reset viewingDay so renderDailyView picks the first unanswered day
+  viewingDay = null;
+  showView('daily');
+  showToast('Switched to Daily Reflection — your Deep Dive responses are saved', 'success');
 }
 
 
@@ -667,13 +773,9 @@ function renderCustomInsights() {
     const div = document.createElement('div');
     div.className = 'custom-insight-result';
 
-    const paragraphs = item.answer.split('\n\n')
-      .map(p => '<p>' + escapeHtml(p) + '</p>')
-      .join('');
-
     div.innerHTML = `
       <div class="insight-question">${escapeHtml(item.question)}</div>
-      <div class="insight-answer">${paragraphs}</div>
+      <div class="insight-answer">${markdownToHtml(item.answer)}</div>
     `;
     container.appendChild(div);
   });
@@ -788,12 +890,29 @@ function showToast(message, type) {
 function scrollToEmail() {
   const input = document.getElementById('heroEmail');
   if (input) {
-    // Make sure we're on home view
     if (currentView !== 'home') showView('home');
     setTimeout(() => {
       input.scrollIntoView({ behavior: 'smooth', block: 'center' });
       input.focus();
     }, 100);
+  }
+}
+
+function scrollToMode() {
+  const section = document.getElementById('modeSection');
+  if (section) {
+    const navHeight = document.querySelector('nav').offsetHeight;
+    const top = section.getBoundingClientRect().top + window.scrollY - navHeight;
+    window.scrollTo({ top, behavior: 'smooth' });
+  }
+}
+
+function scrollToFramework() {
+  const section = document.getElementById('frameworkSection');
+  if (section) {
+    const navHeight = document.querySelector('nav').offsetHeight;
+    const top = section.getBoundingClientRect().top + window.scrollY - navHeight;
+    window.scrollTo({ top, behavior: 'smooth' });
   }
 }
 
@@ -815,4 +934,49 @@ function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = str;
   return div.innerHTML;
+}
+
+function markdownToHtml(md) {
+  // Split into blocks by double newline
+  const blocks = md.split(/\n\n+/);
+  let html = '';
+
+  for (const block of blocks) {
+    const trimmed = block.trim();
+    if (!trimmed) continue;
+
+    // Check if it's a list (lines starting with - or *)
+    const lines = trimmed.split('\n');
+    const isList = lines.every(l => /^\s*[-*]\s/.test(l));
+
+    if (isList) {
+      html += '<ul>' + lines.map(l => {
+        const content = l.replace(/^\s*[-*]\s+/, '');
+        return '<li>' + inlineMarkdown(escapeHtml(content)) + '</li>';
+      }).join('') + '</ul>';
+    } else {
+      // Check for heading
+      const headingMatch = trimmed.match(/^(#{1,3})\s+(.+)/);
+      if (headingMatch) {
+        const level = headingMatch[1].length + 1; // bump down one level since we're inside a section
+        html += `<h${level}>${inlineMarkdown(escapeHtml(headingMatch[2]))}</h${level}>`;
+      } else {
+        // Regular paragraph — handle single newlines as line breaks
+        const paraHtml = lines.map(l => inlineMarkdown(escapeHtml(l))).join('<br>');
+        html += '<p>' + paraHtml + '</p>';
+      }
+    }
+  }
+
+  return html;
+}
+
+function inlineMarkdown(str) {
+  // Bold+italic
+  str = str.replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>');
+  // Bold
+  str = str.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+  // Italic
+  str = str.replace(/\*(.+?)\*/g, '<em>$1</em>');
+  return str;
 }

@@ -63,17 +63,10 @@ export async function onRequestPost(context) {
     return errorResponse('type must be "intermediate" or "final"');
   }
 
-  // Fetch responses based on summary type
-  let responses;
-  if (type === 'intermediate') {
-    responses = await env.DB.prepare(
-      "SELECT zone, source, content FROM responses WHERE user_id = ? AND source = 'deep_dive' ORDER BY created_at"
-    ).bind(user.id).all();
-  } else {
-    responses = await env.DB.prepare(
-      'SELECT zone, source, content FROM responses WHERE user_id = ? ORDER BY created_at'
-    ).bind(user.id).all();
-  }
+  // Fetch all responses (both deep dive and daily) regardless of summary type
+  const responses = await env.DB.prepare(
+    'SELECT zone, source, content FROM responses WHERE user_id = ? ORDER BY created_at'
+  ).bind(user.id).all();
 
   if (!responses.results || responses.results.length === 0) {
     return errorResponse('No responses found. Complete some reflections first.', 404);

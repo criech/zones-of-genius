@@ -590,6 +590,42 @@ nav .container {
   letter-spacing: 0.05em;
 }
 
+/* ---------- Email Signup (below mode cards) ---------- */
+.email-signup {
+  max-width: 500px;
+  margin: 40px auto 0;
+  text-align: center;
+}
+
+.email-signup-inner {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.email-signup input[type="email"] {
+  padding: 14px 24px;
+  border-radius: 100px;
+  border: 2px solid var(--bg-accent);
+  background: var(--white);
+  color: var(--text);
+  font-size: 1rem;
+  font-family: 'DM Sans', sans-serif;
+  width: 300px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.email-signup input[type="email"]::placeholder {
+  color: #aaa;
+}
+
+.email-signup input[type="email"]:focus {
+  border-color: var(--forest);
+}
+
 /* ---------- Deep Dive Section ---------- */
 .deep-dive-header {
   padding: 100px 0 24px;
@@ -789,6 +825,13 @@ nav .container {
   font-weight: 600;
   color: var(--text-light);
   transition: all 0.3s ease;
+  cursor: pointer;
+}
+
+.progress-dot:hover {
+  border-color: var(--forest);
+  color: var(--forest);
+  transform: scale(1.1);
 }
 
 .progress-dot.completed {
@@ -813,35 +856,118 @@ nav .container {
   color: var(--text-light);
 }
 
-/* Daily question card */
+/* Daily question card — matches deep dive zone cards */
 .daily-question-card {
   background: var(--white);
-  border-radius: var(--border-radius-lg);
-  padding: 40px;
-  margin-bottom: 32px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  border-radius: 14px;
+  padding: 24px 28px;
+  margin-bottom: 20px;
+  border-left: 4px solid var(--forest);
+  text-align: left;
 }
 
 .daily-question-card .question-text {
-  font-family: 'DM Serif Display', serif;
-  font-size: 1.4rem;
-  line-height: 1.5;
-  color: var(--forest);
-  margin-bottom: 24px;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.55;
+  color: var(--text);
+  margin-bottom: 4px;
 }
 
 .daily-question-card .zone-textarea {
-  min-height: 180px;
+  width: 100%;
+  min-height: 140px;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  resize: vertical;
+  margin-top: 14px;
+  transition: border-color 0.2s;
+  outline: none;
+}
+
+.daily-question-card .zone-textarea:focus {
+  border-color: var(--forest-light);
+  background: var(--white);
+}
+
+.daily-question-card .zone-textarea::placeholder {
+  color: #b5b5b5;
+  font-size: 13px;
+}
+
+.daily-btn-row {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  flex-wrap: wrap;
 }
 
 .daily-question-card .btn-primary {
-  margin-top: 20px;
   background: var(--forest);
   color: var(--white);
+  padding: 12px 28px;
+  font-size: 14px;
 }
 
 .daily-question-card .btn-primary:hover {
   background: var(--forest-light);
+}
+
+.daily-question-card .btn-secondary-save {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 28px;
+  background: transparent;
+  color: var(--forest);
+  border: 2px solid var(--forest);
+  border-radius: 100px;
+  font-size: 14px;
+  font-weight: 600;
+  font-family: 'DM Sans', sans-serif;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.daily-question-card .btn-secondary-save:hover {
+  background: var(--forest);
+  color: var(--white);
+}
+
+.daily-acknowledgment {
+  margin-top: 16px;
+  padding: 14px 18px;
+  background: var(--genius-bg);
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--genius);
+}
+
+/* Switch mode prompt */
+.switch-mode-prompt {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.switch-mode-prompt p {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.55;
+}
+
+.switch-mode-prompt a {
+  color: var(--forest);
+  text-decoration: underline;
+  cursor: pointer;
+  font-weight: 600;
 }
 
 /* Past responses accordion */
@@ -1140,29 +1266,60 @@ nav .container {
 
 /* Genius statement */
 .genius-statement {
-  font-family: 'DM Serif Display', serif;
-  font-size: 1.3rem;
-  font-weight: 400;
+  font-size: 1.1rem;
+  font-weight: 700;
   line-height: 1.5;
-  color: var(--forest);
-  margin-bottom: 24px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid var(--bg-accent);
+  color: var(--text);
+  margin-bottom: 20px;
 }
 
 /* Custom insight section */
 .custom-insight-section {
   background: var(--white);
-  border-radius: var(--border-radius-lg);
-  padding: 40px;
+  border-radius: 14px;
+  padding: 24px 28px;
   margin-bottom: 48px;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+  border-left: 4px solid var(--forest);
 }
 
 .custom-insight-section h2 {
-  font-size: 1.5rem;
-  color: var(--forest);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--text);
   margin-bottom: 8px;
+}
+
+.custom-insight-section .section-subtitle {
+  font-size: 14px;
+  color: var(--text-light);
+  line-height: 1.55;
+}
+
+.custom-insight-section .zone-textarea {
+  width: 100%;
+  min-height: 80px;
+  padding: 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--text);
+  background: var(--bg);
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.custom-insight-section .zone-textarea:focus {
+  border-color: var(--forest-light);
+  background: var(--white);
+}
+
+.custom-insight-section .zone-textarea::placeholder {
+  color: #b5b5b5;
+  font-size: 13px;
 }
 
 .custom-insight-result {
@@ -1186,6 +1343,25 @@ nav .container {
 
 .custom-insight-result .insight-answer p {
   margin-bottom: 12px;
+}
+
+.custom-insight-result .insight-answer ul {
+  margin: 12px 0;
+  padding-left: 20px;
+}
+
+.custom-insight-result .insight-answer ul li {
+  margin-bottom: 8px;
+  line-height: 1.6;
+}
+
+.custom-insight-result .insight-answer h2,
+.custom-insight-result .insight-answer h3,
+.custom-insight-result .insight-answer h4 {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--forest);
+  margin: 20px 0 8px;
 }
 
 /* Download / Export buttons */
@@ -1537,7 +1713,19 @@ footer a {
   }
 
   .daily-question-card {
-    padding: 28px 20px;
+    padding: 20px 16px;
+  }
+
+  .email-signup-inner {
+    flex-direction: column;
+  }
+
+  .email-signup input[type="email"] {
+    width: 100%;
+  }
+
+  .custom-insight-section {
+    padding: 20px 16px;
   }
 
   .export-buttons {

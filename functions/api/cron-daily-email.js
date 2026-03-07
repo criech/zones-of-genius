@@ -12,53 +12,67 @@ export async function onRequestPost(context) {
   }
 
   try {
-    // Find users who:
-    // 1. Are in daily or both mode
-    // 2. Have answered their latest question (responded_at IS NOT NULL)
-    // 3. Latest day_number < 14
-    // 4. Responded at least 20 hours ago (prevent double-sending)
-    const qualifyingUsers = await env.DB.prepare(`
-      SELECT u.id, u.email, dp.day_number, dp.responded_at
+    // Find all users in daily/both mode with their start date (Day 1 started_at).
+    // Calculate which day they should be on based on elapsed time.
+    // Send that day's email if:
+    //   - They haven't already been sent it (no daily_progress entry for that day)
+    //   - Day is between 2 and 14 (Day 1 is sent at signup)
+    const dailyUsers = await env.DB.prepare(`
+      SELECT u.id, u.email, dp1.started_at AS daily_start
       FROM users u
-      INNER JOIN daily_progress dp ON dp.user_id = u.id
+      INNER JOIN daily_progress dp1 ON dp1.user_id = u.id AND dp1.day_number = 1
       WHERE u.mode IN ('daily', 'both')
-        AND dp.responded_at IS NOT NULL
-        AND dp.day_number < 14
-        AND dp.day_number = (
-          SELECT MAX(dp2.day_number)
-          FROM daily_progress dp2
-          WHERE dp2.user_id = u.id
-        )
-        AND datetime(dp.responded_at, '+20 hours') <= datetime('now')
     `).all();
 
-    const users = qualifyingUsers.results || [];
+    const users = dailyUsers.results || [];
     const sent = [];
     const errors = [];
+    const skipped = [];
 
     const siteUrl = env.SITE_URL || 'https://zonesofgenius.ai';
     const fromEmail = env.FROM_EMAIL || 'hello@zonesofgenius.ai';
+    const now = new Date();
 
     for (const user of users) {
-      const nextDay = user.day_number + 1;
-      const question = DAILY_QUESTIONS.find(q => q.day === nextDay);
-
-      if (!question) {
-        errors.push({ userId: user.id, error: `No question for day ${nextDay}` });
-        continue;
-      }
-
       try {
-        // Insert daily_progress for the new day
-        const now = new Date().toISOString();
+        // Calculate which day they're on (day 1 = start day, day 2 = next day, etc.)
+        const startDate = new Date(user.daily_start);
+        const msElapsed = now.getTime() - startDate.getTime();
+        const daysElapsed = Math.floor(msElapsed / (24 * 60 * 60 * 1000));
+        const currentDay = daysElapsed + 1; // Day 1 on start day
+
+        // Only send days 2-14 (Day 1 is sent at signup)
+        if (currentDay < 2 || currentDay > 14) {
+          skipped.push({ userId: user.id, reason: `Day ${currentDay} out of range` });
+          continue;
+        }
+
+        // Check if daily_progress already exists for this day (already sent)
+        const existing = await env.DB.prepare(
+          'SELECT day_number FROM daily_progress WHERE user_id = ? AND day_number = ?'
+        ).bind(user.id, currentDay).first();
+
+        if (existing) {
+          skipped.push({ userId: user.id, reason: `Day ${currentDay} already sent` });
+          continue;
+        }
+
+        const question = DAILY_QUESTIONS.find(q => q.day === currentDay);
+        if (!question) {
+          errors.push({ userId: user.id, error: `No question for day ${currentDay}` });
+          continue;
+        }
+
+        // Insert daily_progress for this day
+        const nowIso = now.toISOString();
         await env.DB.prepare(
           'INSERT INTO daily_progress (user_id, day_number, question_id, started_at) VALUES (?, ?, ?, ?)'
-        ).bind(user.id, nextDay, `day_${nextDay}`, now).run();
+        ).bind(user.id, currentDay, `day_${currentDay}`, nowIso).run();
 
         // Send email
         const responseUrl = `${siteUrl}/#daily`;
         const emailHtml = dailyQuestionEmail({
-          dayNumber: nextDay,
+          dayNumber: currentDay,
           question: question.question,
           responseUrl,
           userName: null,
@@ -73,7 +87,7 @@ export async function onRequestPost(context) {
           body: JSON.stringify({
             from: `Zones of Genius <${fromEmail}>`,
             to: [user.email],
-            subject: `Day ${nextDay}: Your reflection question`,
+            subject: `Day ${currentDay}: Your reflection question`,
             html: emailHtml,
           }),
         });
@@ -83,7 +97,7 @@ export async function onRequestPost(context) {
           console.error(`Resend error for ${user.email}:`, err);
           errors.push({ userId: user.id, error: 'Email send failed' });
         } else {
-          sent.push({ userId: user.id, email: user.email, day: nextDay });
+          sent.push({ userId: user.id, email: user.email, day: currentDay });
         }
       } catch (err) {
         console.error(`Error processing user ${user.id}:`, err);
@@ -95,8 +109,9 @@ export async function onRequestPost(context) {
       ok: true,
       processed: users.length,
       sent: sent.length,
+      skipped: skipped.length,
       errors: errors.length,
-      details: { sent, errors },
+      details: { sent, skipped, errors },
     });
   } catch (err) {
     console.error('cron-daily-email error:', err);

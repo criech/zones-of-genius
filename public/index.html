@@ -22,7 +22,7 @@
       <ul class="nav-links">
         <li><a onclick="showView('about')">About</a></li>
         <li class="auth-only"><a onclick="showView('results')">My Summary</a></li>
-        <li class="guest-only"><a class="btn-nav" onclick="scrollToEmail()">Get Started</a></li>
+        <li class="guest-only"><a class="btn-nav" onclick="scrollToFramework()">Get Started</a></li>
         <li class="auth-only"><a class="btn-nav" id="navProgressBtn" onclick="resumeSession()">Continue</a></li>
       </ul>
     </div>
@@ -52,20 +52,15 @@
         <h1>Discover your<br><span>Zones of Genius</span></h1>
         <p>A guided journey to uncover what energizes you, what drains you, and where your unique brilliance lives.</p>
         <div class="hero-cta" id="heroCta">
-          <input type="email" id="heroEmail" placeholder="Enter your email" autocomplete="email">
-          <button class="btn-primary" onclick="handleHeroBegin()">
-            Begin <span>→</span>
+          <button class="btn-primary" onclick="scrollToFramework()">
+            Get Started <span>→</span>
           </button>
-        </div>
-        <div id="heroAuthMessage" style="display:none; text-align:center; padding:48px 24px; max-width:480px; margin:0 auto;">
-          <h2 style="font-size:1.75rem; margin-bottom:12px; color:#fff;">Check your email</h2>
-          <p style="color:rgba(255,255,255,0.9); font-size:1.05rem; line-height:1.6;">We sent a magic link to <strong id="sentEmailDisplay" style="color:#fff;"></strong>. Click the link to get started.</p>
         </div>
       </div>
     </section>
 
     <!-- Framework Section -->
-    <section class="framework-section">
+    <section class="framework-section" id="frameworkSection">
       <div class="container">
         <h2>The Four Zones</h2>
         <p class="framework-intro">Based on Gay Hendricks' framework from <a href="https://www.amazon.com/Big-Leap-Conquer-Hidden-Level/dp/0061735361" target="_blank"><em>The Big Leap</em></a>, we've adapted it with a focus on how to apply these insights, and use them to make better decisions about your time, your work, and what's next.</p>
@@ -103,15 +98,29 @@
         <h2>Choose your pace</h2>
         <p class="section-subtitle">However you prefer to reflect — in one sitting or over two weeks.</p>
         <div class="mode-cards">
-          <div class="mode-card active" onclick="selectMode('deep_dive')">
+          <div class="mode-card active" data-mode="deep_dive" onclick="selectMode('deep_dive')">
             <h3>Deep Dive <span class="mode-icon">🔍</span></h3>
             <div class="mode-time">30–60 min</div>
             <p>Work through all four zones at your own pace. Save progress with your email and come back anytime.</p>
           </div>
-          <div class="mode-card" onclick="selectMode('daily')">
+          <div class="mode-card" data-mode="daily" onclick="selectMode('daily')">
             <h3>Daily Reflection <span class="mode-icon">📬</span></h3>
             <div class="mode-time">5 min/day</div>
             <p>One thoughtful question per day for 14 days. Build your zones map gradually through small moments of reflection.</p>
+          </div>
+        </div>
+
+        <!-- Email signup -->
+        <div class="email-signup" id="emailSignup">
+          <div class="email-signup-inner">
+            <input type="email" id="heroEmail" placeholder="Enter your email" autocomplete="email">
+            <button class="btn-primary" onclick="handleHeroBegin()" style="background:var(--forest); color:var(--white);">
+              Begin <span>→</span>
+            </button>
+          </div>
+          <div id="heroAuthMessage" style="display:none; text-align:center; padding:24px 0 0;">
+            <h3 style="font-size:1.25rem; margin-bottom:8px; color:var(--forest);">Check your email</h3>
+            <p style="color:var(--text-light); font-size:1rem; line-height:1.6;">We sent a magic link to <strong id="sentEmailDisplay" style="color:var(--text);"></strong>. Click the link to get started.</p>
           </div>
         </div>
       </div>
@@ -130,7 +139,7 @@
               <li>AI-generated insights after day 14</li>
               <li>Review your full response history anytime</li>
             </ul>
-            <button class="btn-secondary" onclick="scrollToEmail()">Get Started</button>
+            <button class="btn-secondary" onclick="scrollToMode()">Get Started</button>
           </div>
           <div>
             <div style="background:#fff; border-radius:40px; padding:24px 20px 20px; border:6px solid #1a1a1a; box-shadow:0 20px 60px rgba(0,0,0,0.12); max-width:340px; margin:0 auto;">
@@ -242,6 +251,11 @@
           </div>
         </div>
 
+        <!-- Switch mode -->
+        <div class="switch-mode-prompt">
+          <p>Want to keep reflecting over time? <a onclick="switchToDaily()">Switch to Daily Reflection</a> — we'll save your Deep Dive work and build on it with 14 daily questions.</p>
+        </div>
+
         <!-- Generate Button -->
         <div style="text-align:center; margin-top:36px;">
           <button class="btn-primary" id="generateBtn" onclick="generateSummary()" style="padding:13px 36px; font-size:15px;">
@@ -273,10 +287,30 @@
         <!-- Current Question -->
         <div class="daily-question-card" id="dailyQuestionCard">
           <div class="question-text" id="dailyQuestionText">Loading...</div>
-          <textarea class="zone-textarea" id="dailyTextarea" placeholder="Take your time. Write whatever comes to mind..."></textarea>
-          <button class="btn-primary" id="dailySaveBtn" onclick="saveDailyResponse()">
-            Save Response <span>→</span>
-          </button>
+          <div class="zone-input-area">
+            <textarea class="zone-textarea" id="dailyTextarea" placeholder="Take your time. Write whatever comes to mind..."></textarea>
+          </div>
+          <div class="daily-btn-row">
+            <button class="btn-primary" id="dailySaveBtn" onclick="saveDailyResponse()">
+              Save Response <span>→</span>
+            </button>
+            <button class="btn-primary" id="dailyNextBtn" onclick="goToNextDay()" style="display:none;">
+              Day <span id="nextDayNum"></span> <span>→</span>
+            </button>
+            <button class="btn-primary" id="dailyAnalyzeBtn" onclick="generateSummary()" style="display:none;">
+              ✨ Analyze
+            </button>
+            <button class="btn-primary" id="dailyKeepGoingBtn" onclick="goToNextUnanswered()" style="display:none;">
+              Keep going <span>→</span>
+            </button>
+          </div>
+          <p class="daily-help-text" id="dailyHelpText" style="display:none; font-size:13px; color:var(--text-light); margin-top:10px; line-height:1.5;"></p>
+          <div class="daily-acknowledgment" id="dailyAcknowledgment" style="display:none;"></div>
+        </div>
+
+        <!-- Switch mode -->
+        <div class="switch-mode-prompt">
+          <p>Feeling like you'd prefer to do the Deep Dive now? <a onclick="switchToDeepDive()">Switch to Deep Dive mode</a> — we'll save all of your Daily Reflection responses so far.</p>
         </div>
 
         <!-- Completed state -->
@@ -286,14 +320,6 @@
             <h2>All 14 days complete</h2>
             <p>You've finished your daily reflections. Your summary is ready.</p>
             <button class="btn-primary" style="margin-top:24px; background:var(--forest); color:var(--white);" onclick="generateSummary()">Generate My Summary →</button>
-          </div>
-        </div>
-
-        <!-- Past Responses -->
-        <div class="past-responses" id="pastResponses">
-          <h3>Past Responses</h3>
-          <div id="pastResponsesList">
-            <!-- Rendered by JS -->
           </div>
         </div>
       </div>

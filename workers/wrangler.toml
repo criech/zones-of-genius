@@ -1,0 +1,12 @@
+name = "zones-daily-cron"
+main = "daily-cron.js"
+compatibility_date = "2024-01-01"
+
+[triggers]
+crons = ["0 15 * * *"]
+
+[vars]
+SITE_URL = "https://zonesofgenius.ai"
+
+# Secrets (must match main project):
+# SESSION_SECRET - set via: wrangler secret put SESSION_SECRET --config workers/wrangler.toml

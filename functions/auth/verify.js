@@ -1,4 +1,6 @@
-import { generateToken, setCookieHeader } from '../_shared/auth.js';
+import { generateToken, setCookieHeader, generateId } from '../_shared/auth.js';
+import { DAILY_QUESTIONS } from '../_shared/daily-questions.js';
+import { dailyQuestionEmail } from '../_shared/email-templates.js';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -43,6 +45,49 @@ export async function onRequestGet(context) {
     bindings.push(user.id);
 
     await env.DB.prepare(updateQuery).bind(...bindings).run();
+
+    // If daily mode, bootstrap Day 1 progress and send Day 1 email
+    if (mode === 'daily') {
+      const existingDay1 = await env.DB.prepare(
+        'SELECT day_number FROM daily_progress WHERE user_id = ? AND day_number = 1'
+      ).bind(user.id).first();
+
+      if (!existingDay1) {
+        const now = new Date().toISOString();
+        await env.DB.prepare(
+          'INSERT INTO daily_progress (user_id, day_number, question_id, started_at) VALUES (?, 1, ?, ?)'
+        ).bind(user.id, 'day_1', now).run();
+
+        // Send Day 1 email
+        try {
+          const day1 = DAILY_QUESTIONS[0];
+          const siteUrlForEmail = env.SITE_URL || 'https://zonesofgenius.ai';
+          const fromEmail = env.FROM_EMAIL || 'hello@zonesofgenius.ai';
+          const emailHtml = dailyQuestionEmail({
+            dayNumber: 1,
+            question: day1.question,
+            responseUrl: `${siteUrlForEmail}/#daily`,
+            userName: null,
+          });
+
+          await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${env.RESEND_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: `Zones of Genius <${fromEmail}>`,
+              to: [user.email],
+              subject: 'Day 1: Your reflection question',
+              html: emailHtml,
+            }),
+          });
+        } catch (emailErr) {
+          console.error('Day 1 email send failed:', emailErr);
+        }
+      }
+    }
 
     // Determine redirect
     const siteUrl = env.SITE_URL || 'https://zonesofgenius.ai';

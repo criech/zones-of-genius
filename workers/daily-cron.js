@@ -8,7 +8,7 @@
 //   compatibility_date = "2024-01-01"
 //
 //   [triggers]
-//   crons = ["0 9 * * *"]
+//   crons = ["0 15 * * *"]
 //
 //   [vars]
 //   SITE_URL = "https://zonesofgenius.ai"
